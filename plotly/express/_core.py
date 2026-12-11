@@ -2394,9 +2394,14 @@ def infer_config(args, constructor, trace_patch, layout_patch):
     if "line_shape" in args:
         trace_patch["line"] = dict(shape=args["line_shape"])
     elif "ecdfmode" in args:
-        trace_patch["line"] = dict(
-            shape="vh" if args["ecdfmode"] == "reversed" else "hv"
+        # The step direction follows the axis holding the data values: with
+        # the data on x the curve steps horizontally first ("hv"), with the
+        # data on y it steps vertically first ("vh"). "reversed" flips it,
+        # "complementary" steps the same way as "standard".
+        vertical_first = (args.get("orientation") == "h") != (
+            args["ecdfmode"] == "reversed"
         )
+        trace_patch["line"] = dict(shape="vh" if vertical_first else "hv")
 
     if "geojson" in args:
         trace_patch["featureidkey"] = args["featureidkey"]

@@ -473,3 +473,25 @@ def test_no_warn_on_update_template():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         fig.update_layout(template="plotly_white")
+
+
+@pytest.mark.parametrize(
+    "ecdfmode, expected_x_shape, expected_y_shape",
+    [
+        ("standard", "hv", "vh"),
+        ("reversed", "vh", "hv"),
+        ("complementary", "hv", "vh"),
+    ],
+)
+def test_ecdf_line_shape_follows_orientation(
+    ecdfmode, expected_x_shape, expected_y_shape
+):
+    # The y-data plot must be the transpose of the x-data plot: the step
+    # shape flips, so the curve does not take a step one data value early.
+    df = pd.DataFrame(dict(v=[1, 2, 3]))
+    fig_x = px.ecdf(df, x="v", ecdfmode=ecdfmode)
+    fig_y = px.ecdf(df, y="v", ecdfmode=ecdfmode)
+    assert fig_x.data[0].line.shape == expected_x_shape
+    assert fig_y.data[0].line.shape == expected_y_shape
+    assert list(fig_x.data[0].x) == list(fig_y.data[0].y)
+    assert list(fig_x.data[0].y) == list(fig_y.data[0].x)

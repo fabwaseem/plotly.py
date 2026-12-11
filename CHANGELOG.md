@@ -4,6 +4,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
+### Fixed
+- Fix `px.ecdf` drawing the wrong step shape when the data is on the y axis: the curve took each step one data value too early. The line shape now follows the orientation, so the y-data plot is the transpose of the x-data plot [[#5959](https://github.com/plotly/plotly.py/issues/5959)]
 
 ## [7.2.0] - 2026-11-24
 
